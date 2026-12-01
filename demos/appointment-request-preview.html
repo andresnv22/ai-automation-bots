@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Appointment requests · Interactive preview</title>
+<style>
+:root{font-family:"DM Sans",system-ui,sans-serif;color:#202f28;background:#f4f1e8;line-height:1.5}
+*{box-sizing:border-box}
+body{margin:0}
+main{max-width:1000px;margin:auto;padding:clamp(24px,6vw,76px)}
+header{border-bottom:1px solid #cdd1c6;padding-bottom:28px;margin-bottom:28px}
+.kicker{color:#475b50;font-size:.9rem;font-weight:650}
+h1,h2{font-family:Georgia,serif;font-weight:500;line-height:1.15;margin:8px 0 12px}
+h1{font-size:clamp(2.1rem,5vw,3.8rem)}
+h2{font-size:1.65rem}
+p{margin:0 0 18px}
+.layout{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,275px),1fr));gap:18px}
+section{border:1px solid #cdd1c6;border-radius:14px;background:#fffdf7;padding:22px}
+label{display:block;font-weight:650;margin:12px 0}
+input,select,button{font:inherit}
+input,select{display:block;width:100%;margin-top:4px;border:1px solid #78877e;border-radius:6px;padding:9px;background:white;color:#202f28}
+button{padding:10px 14px;border-radius:6px;background:#23483a;color:white;border:0;cursor:pointer}
+button:disabled{background:#e2e7df;color:#45554c;cursor:default}
+small{display:block;color:#475b50;margin-top:12px}
+.preview{margin-top:18px}
+#notice{margin-bottom:0;white-space:pre-line}
+:focus-visible{outline:3px solid #ae582f;outline-offset:3px}
+[hidden]{display:none}
+</style>
+<main>
+<header>
+<div class="kicker">Interactive appointment preview</div>
+<h1>Appointment requests, on your terms</h1>
+<p>Try a visitor’s request and then review it as the agent. This demo uses fictional details and runs entirely in this browser.</p>
+</header>
+<div class="layout">
+<section aria-labelledby="visitor">
+<h2 id="visitor">Visitor request</h2>
+<p>Select a preferred time and submit the sample request.</p>
+<form id="request">
+<label>Name <input value="Jordan Example" readonly></label>
+<label>Email <input type="email" value="jordan@example.com" readonly></label>
+<label>Preferred time · Central
+<select id="time"><option>Tuesday at 10:00 a.m.</option><option>Thursday at 2:00 p.m.</option></select>
+</label>
+<button id="submit">Submit sample request</button>
+</form>
+</section>
+<section aria-labelledby="agent">
+<h2 id="agent">Agent review</h2>
+<p id="status" role="status">No requests yet.</p>
+<p id="details" hidden></p>
+<button id="confirm" disabled>Confirm appointment</button>
+<small>You decide when to confirm a request.</small>
+</section>
+</div>
+<section class="preview" aria-labelledby="visitor-update">
+<h2 id="visitor-update">Visitor update preview</h2>
+<p id="notice" role="status">Submit a sample request to see the update here.</p>
+<small id="reset-area" hidden><button id="reset" type="button">Start over</button></small>
+</section>
+</main>
+<script>
+const form = document.querySelector("#request");
+const time = document.querySelector("#time");
+const submit = document.querySelector("#submit");
+const status = document.querySelector("#status");
+const details = document.querySelector("#details");
+const confirm = document.querySelector("#confirm");
+const notice = document.querySelector("#notice");
+const resetArea = document.querySelector("#reset-area");
+let requestedTime;
+
+form.addEventListener("submit", event => {
+  event.preventDefault();
+  requestedTime = time.value;
+  status.textContent = "Pending your review";
+  details.textContent = "Jordan Example requested " + requestedTime + " Central.";
+  details.hidden = false;
+  notice.textContent = "Your request has been received. Please wait for your agent to confirm the appointment.";
+  submit.disabled = true;
+  time.disabled = true;
+  confirm.disabled = false;
+  resetArea.hidden = false;
+  confirm.focus();
+});
+confirm.addEventListener("click", () => {
+  status.textContent = "Confirmed by you";
+  notice.textContent = "Hi Jordan, your appointment is confirmed for " + requestedTime + " Central.";
+  confirm.disabled = true;
+  document.querySelector("#reset").focus();
+});
+document.querySelector("#reset").addEventListener("click", () => {
+  form.reset();
+  requestedTime = undefined;
+  status.textContent = "No requests yet.";
+  details.hidden = true;
+  notice.textContent = "Submit a sample request to see the update here.";
+  confirm.disabled = true;
+  submit.disabled = false;
+  time.disabled = false;
+  resetArea.hidden = true;
+  time.focus();
+});
+</script>
+</html>
